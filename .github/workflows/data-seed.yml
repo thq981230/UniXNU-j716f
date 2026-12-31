@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   data-seed:
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 120
     env:
       DATA_GIB: ${{ inputs.data_gib || '25' }}
