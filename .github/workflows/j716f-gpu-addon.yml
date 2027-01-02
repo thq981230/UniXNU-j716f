@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   build-gpu-addon:
-    runs-on: macos-26
+    runs-on: macos-15-intel
     timeout-minutes: 90
     steps:
       - name: Checkout UniXNU core (pinned)
@@ -45,11 +45,11 @@ jobs:
           brew install llvm glslang shaderc spirv-tools bison ninja cmake rustup
           {
             echo "$HOME/.cargo/bin"
-            echo "/opt/homebrew/opt/llvm/bin"
-            echo "/opt/homebrew/opt/bison/bin"
-            echo "/opt/homebrew/opt/rustup/bin"
+            echo "/usr/local/opt/llvm/bin"
+            echo "/usr/local/opt/bison/bin"
+            echo "/usr/local/opt/rustup/bin"
           } >> "$GITHUB_PATH"
-          export PATH="/opt/homebrew/opt/rustup/bin:/opt/homebrew/opt/llvm/bin:/opt/homebrew/opt/bison/bin:$HOME/.cargo/bin:$PATH"
+          export PATH="/usr/local/opt/rustup/bin:/usr/local/opt/llvm/bin:/usr/local/opt/bison/bin:$HOME/.cargo/bin:$PATH"
           rustup toolchain install 1.98.0 --profile minimal --target aarch64-apple-ios
           for tool in clang xcrun codesign llvm-as glslangValidator glslc spirv-val ninja cmake bison cargo; do
             command -v "$tool" >/dev/null || { echo "Missing tool: $tool" >&2; exit 1; }
