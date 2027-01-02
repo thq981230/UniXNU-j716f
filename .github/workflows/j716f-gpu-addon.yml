@@ -42,20 +42,23 @@ jobs:
 
       - name: Install build toolchain (LLVM, shaders, Bison, Ninja, Rust 1.98.0)
         run: |
-          brew install llvm glslang shaderc spirv-tools bison ninja cmake rustup
+          mkdir -p "$HOME/mamba-bin"
+          curl -fsSL https://micro.mamba.pm/api/micromamba/osx-64/latest | tar -xvj -C "$HOME/mamba-bin" --strip-components=1 bin/micromamba
+          "$HOME/mamba-bin/micromamba" create -y -p "$HOME/mamba-tools" -c conda-forge --override-channels \
+            "llvm-tools>=21,<23" glslang shaderc spirv-tools "bison>=3.7" ninja
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain 1.98.0 --target aarch64-apple-ios
           {
             echo "$HOME/.cargo/bin"
-            echo "/usr/local/opt/llvm/bin"
-            echo "/usr/local/opt/bison/bin"
-            echo "/usr/local/opt/rustup/bin"
+            echo "$HOME/mamba-tools/bin"
           } >> "$GITHUB_PATH"
-          export PATH="/usr/local/opt/rustup/bin:/usr/local/opt/llvm/bin:/usr/local/opt/bison/bin:$HOME/.cargo/bin:$PATH"
-          rustup toolchain install 1.98.0 --profile minimal --target aarch64-apple-ios
+          export PATH="$HOME/.cargo/bin:$HOME/mamba-tools/bin:$PATH"
           for tool in clang xcrun codesign llvm-as glslangValidator glslc spirv-val ninja cmake bison cargo; do
             command -v "$tool" >/dev/null || { echo "Missing tool: $tool" >&2; exit 1; }
           done
+          which clang python3 llvm-as bison glslangValidator glslc spirv-val ninja cmake cargo
           xcrun --sdk iphoneos --show-sdk-path
           llvm-as --version | head -n 2
+          bison --version | head -n 1
           cargo +1.98.0 --version
 
       - name: Checkout and patch pinned Mesa and metal2vulkan sources
