@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   build-audio-hal:
-    runs-on: macos-26
+    runs-on: macos-15-intel
     timeout-minutes: 15
     steps:
       - name: Checkout UniXNU-j716f
